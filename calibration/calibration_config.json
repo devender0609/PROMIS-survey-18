@@ -1,0 +1,147 @@
+{
+  "_meta": {
+    "generated_at": "2025-10-28T19:19:29.171741Z",
+    "source_csv": "scored_output3-1.csv",
+    "note": "Apply PROMIS-aligned calibration per domain. PROMIS \u2248 a + b*Survey; calibrated_survey = (Survey - a)/b.",
+    "profile": "PF/PI=bias-only; F/SR=linear; A/D=bias-only",
+    "locked_at": "2025-10-28T19:37:28.804838Z"
+  },
+  "PF": {
+    "survey_column": "TOOL_PF_T",
+    "promis_column": "Physical_Function_T-Score",
+    "linear": {
+      "a": 14.837202704219116,
+      "b": 0.5761978639533287
+    },
+    "bias_only": {
+      "bias": 1.6224157955865264
+    },
+    "precalibration_metrics": {
+      "n": 861,
+      "R": 0.8909556514809283,
+      "R2": 0.7938019729058053,
+      "MAE": 4.6101045296167245,
+      "RMSE": 6.579524251252692
+    },
+    "apply": {
+      "preferred": "bias_only",
+      "formula_linear": "survey_cal = (survey_raw - a) / b",
+      "formula_bias_only": "survey_cal = survey_raw - bias"
+    }
+  },
+  "PI": {
+    "survey_column": "TOOL_PI_T",
+    "promis_column": "Pain_Interference_T-Score",
+    "linear": {
+      "a": 19.79082700225152,
+      "b": 0.6790272999763708
+    },
+    "bias_only": {
+      "bias": 0.10219907407407547
+    },
+    "precalibration_metrics": {
+      "n": 864,
+      "R": 0.934164747453265,
+      "R2": 0.8726637753844225,
+      "MAE": 3.2008101851851847,
+      "RMSE": 4.712148159574121
+    },
+    "apply": {
+      "preferred": "bias_only",
+      "formula_linear": "survey_cal = (survey_raw - a) / b",
+      "formula_bias_only": "survey_cal = survey_raw - bias"
+    }
+  },
+  "SR": {
+    "survey_column": "TOOL_SR_T",
+    "promis_column": "Ability_to_Participate_in_Social_Roles_and_Activities_T-Score",
+    "linear": {
+      "a": 1.1728588580277517,
+      "b": 0.9014017069714972
+    },
+    "bias_only": {
+      "bias": 3.4050632911392396
+    },
+    "precalibration_metrics": {
+      "n": 869,
+      "R": 0.9622258961377853,
+      "R2": 0.925878675198164,
+      "MAE": 3.6276179516685843,
+      "RMSE": 4.204734577278628
+    },
+    "apply": {
+      "preferred": "linear",
+      "formula_linear": "survey_cal = (survey_raw - a) / b",
+      "formula_bias_only": "survey_cal = survey_raw - bias"
+    }
+  },
+  "D": {
+    "survey_column": "TOOL_D_T",
+    "promis_column": "PROMIS10b_Depression_T_Full",
+    "linear": {
+      "a": 87.74089295458131,
+      "b": -0.47820844474016877
+    },
+    "bias_only": {
+      "bias": -6.827395715896279
+    },
+    "precalibration_metrics": {
+      "n": 887,
+      "R": -0.8474691992350382,
+      "R2": 0.7182040436520768,
+      "MAE": 12.971702367531003,
+      "RMSE": 15.326345850001786
+    },
+    "apply": {
+      "preferred": "bias_only",
+      "formula_linear": "survey_cal = (survey_raw - a) / b",
+      "formula_bias_only": "survey_cal = survey_raw - bias"
+    }
+  },
+  "A": {
+    "survey_column": "TOOL_A_T",
+    "promis_column": "PROMIS10b_Anxiety_T_Full",
+    "linear": {
+      "a": 94.22849168531353,
+      "b": -0.5470577980024557
+    },
+    "bias_only": {
+      "bias": -6.803156708004509
+    },
+    "precalibration_metrics": {
+      "n": 887,
+      "R": -0.8599639541189364,
+      "R2": 0.7395380023838762,
+      "MAE": 12.647801578354,
+      "RMSE": 15.67032683702723
+    },
+    "apply": {
+      "preferred": "bias_only",
+      "formula_linear": "survey_cal = (survey_raw - a) / b",
+      "formula_bias_only": "survey_cal = survey_raw - bias"
+    }
+  },
+  "F": {
+    "survey_column": "TOOL_F_T",
+    "promis_column": "PROMIS10b_Fatigue_T_Full",
+    "linear": {
+      "a": 5.409544012998282,
+      "b": 0.9031615963531597
+    },
+    "bias_only": {
+      "bias": 0.2140924464487034
+    },
+    "precalibration_metrics": {
+      "n": 887,
+      "R": 0.8521865490829511,
+      "R2": 0.7262219144379091,
+      "MAE": 2.955918827508455,
+      "RMSE": 3.7666593502271857
+    },
+    "apply": {
+      "preferred": "linear",
+      "formula_linear": "survey_cal = (survey_raw - a) / b",
+      "formula_bias_only": "survey_cal = survey_raw - bias"
+    }
+  }
+}

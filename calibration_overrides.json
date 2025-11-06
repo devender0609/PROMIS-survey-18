@@ -1,0 +1,60 @@
+﻿{
+    "domains":  {
+                    "PI":  {
+                               "label":  "linear",
+                               "model":  {
+                                             "a":  19.790827002251355,
+                                             "b":  0.67902729997637468,
+                                             "type":  "linear"
+                                         },
+                               "target_column_new":  "Pain_Interference_T-Score"
+                           },
+                    "D":  {
+                              "label":  "linear",
+                              "model":  {
+                                            "a":  87.740892954581142,
+                                            "b":  -0.478208444740167,
+                                            "type":  "linear"
+                                        },
+                              "target_column_new":  "PROMIS10b_Depression_T_Full"
+                          },
+                    "F":  {
+                              "label":  "linear",
+                              "model":  {
+                                            "a":  5.4095440129982109,
+                                            "b":  0.90316159635316029,
+                                            "type":  "linear"
+                                        },
+                              "target_column_new":  "PROMIS10b_Fatigue_T_Full"
+                          },
+                    "SR":  {
+                               "label":  "linear",
+                               "model":  {
+                                             "a":  1.1728588580279364,
+                                             "b":  0.90140170697149669,
+                                             "type":  "linear"
+                                         },
+                               "target_column_new":  "Ability_to_Participate_in_Social_Roles_and_Activities_T-Score"
+                           },
+                    "PF":  {
+                               "label":  "linear",
+                               "model":  {
+                                             "a":  14.83720270421902,
+                                             "b":  0.57619786395333028,
+                                             "type":  "linear"
+                                         },
+                               "target_column_new":  "Physical_Function_T-Score"
+                           },
+                    "A":  {
+                              "label":  "linear",
+                              "model":  {
+                                            "a":  94.228491685313472,
+                                            "b":  -0.54705779800245369,
+                                            "type":  "linear"
+                                        },
+                              "target_column_new":  "PROMIS10b_Anxiety_T_Full"
+                          }
+                },
+    "version":  "calibration_SF_20251028_125257",
+    "note":  "Linear crosswalks retrained on NEW dataset; Anxiety/Depression anchored to PROMIS short-form targets when present. No UI/design changes."
+}

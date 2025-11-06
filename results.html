@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+
+<html><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>PROMIS Health Snapshot — Results</title>
+<style>
+:root{--brand:#0b4b78}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;background:linear-gradient(#eef5fb,#e7f1fb)}
+
+.header{display:flex;justify-content:center;align-items:center;padding:20px 0 10px}
+.header img{max-width:540px;width:54vw;height:auto;image-rendering:auto}
+
+.wrap{max-width:1200px;margin:0 auto;padding:0 18px 34px}
+.card{background:#fff;border-radius:26px;box-shadow:0 26px 70px rgba(11,75,120,.14);padding:24px 28px;margin-bottom:16px}
+.title{color:var(--brand);font-size:34px;font-weight:900;text-align:center;margin:2px 0 4px}
+.subtitle{text-align:center;color:#0b3b65;margin:0 0 10px}
+.table{width:100%;border-collapse:separate;border-spacing:0 6px;margin:4px 0}
+.table th{font-size:13px;color:#475569;font-weight:700;text-align:left;padding:6px 8px}
+.table td{background:#f7fbff;border:1px solid #e4efff;border-left:none;border-right:none;padding:8px 8px;vertical-align:top}
+.badge{display:inline-block;padding:3px 7px;border-radius:11px;font-size:12px;font-weight:700;color:#fff}
+.badge.green{background:#10b981}.badge.amber{background:#f59e0b}.badge.red{background:#ef4444}
+.chart{width:100%;height:260px;border:1px solid #e2ecfb;border-radius:14px;background:#fff;margin-top:8px;position:relative}
+.note{font-size:11px;color:#48607f;margin-top:6px}
+.actions{display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.btn{background:linear-gradient(180deg,#3aa0ff,#1a67c7);color:#fff;border:none;border-radius:14px;padding:8px 14px;font-size:14px;cursor:pointer}
+.center{text-align:center;color:#0b3b65;font-weight:600;margin-top:8px}
+.sectionHead{font-weight:800;color:#0b3b65;text-align:left;margin:8px 0 0}
+</style>
+<style>
+/* Category pills */
+.pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.pill--green  { background: #E6F4EA; color: #1B5E20; border-color: #A5D6A7; } /* None–Mild */
+.pill--yellow { background: #FFF8E1; color: #8D6E00; border-color: #FFE082; } /* Mild Limitation */
+.pill--orange { background: #FFF3E0; color: #E65100; border-color: #FFB74D; } /* Moderate */
+.pill--red    { background: #FFEBEE; color: #B71C1C; border-color: #EF9A9A; } /* Severe */
+@media (prefers-color-scheme: dark) {
+  .pill--green  { background: #1E3A29; color: #B9F6CA; border-color: #2E7D32; }
+  .pill--yellow { background: #3B2F15; color: #FFE082; border-color: #8D6E00; }
+  .pill--orange { background: #3A2411; color: #FFCC80; border-color: #E65100; }
+  .pill--red    { background: #3A1212; color: #FFCDD2; border-color: #C62828; }
+}
+/* Ensure table cell alignment doesn't shift */
+td:nth-child(3) .pill { vertical-align: middle; }
+</style>
+<style>
+/* Clean chart background */
+canvas, .chart, .chart-container, .chart-wrapper, .chart-area {
+  background: transparent !important;
+}
+/* Keep the panel white but not the plotting area */
+#promis-chart, #promis-chart * {
+  background-color: transparent !important;
+}
+</style>
+<style>
+#promis-chart, #promis-chart canvas, .chart, .chart-container, .chart-wrapper,
+.chart-area, .card-chart, .panel-chart, .chartjs-render-monitor {
+  background: transparent !important;
+}
+</style>
+
+<style>
+/* Scoped transparent backgrounds: target the panel that contains the "PROMIS T-scores" heading */
+section:has(h3, h2, h1), .panel, .card, .chart, .chart-container, .chart-wrapper {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+/* The canvas and all its descendants (if any wrappers exist) */
+canvas, canvas * {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+</style>
+</head>
+<body>
+<div class="logo-wrap" style="display:flex;justify-content:center"><img alt="Ascension | Seton" src="assets/logo_blended.png"/></div>
+<div class="wrap">
+<div class="card">
+<div class="title">PROMIS Assessment Results</div>
+<div class="subtitle">Texas Spine and Scoliosis, Austin TX</div>
+<div id="meta" style="font-size:12px;color:#48607f;margin:2px 0 8px"></div>
+<table class="table" id="summary"><thead><tr><th style="width:22%">Domain</th><th style="width:10%">T-score</th><th style="width:14%">Category</th><th>Interpretation</th></tr></thead><tbody></tbody></table>
+<div class="sectionHead">PROMIS T-scores</div>
+<div class="chart" id="bar"></div>
+<div class="note">PROMIS T-score (mean 50, SD 10). Shaded band indicates MCID zone (±3 around 50). Mean 50 (solid), ±1 SD (dashed).</div>
+</div>
+<div class="card">
+<div class="title" style="font-size:24px;margin-bottom:0">Trends over time</div>
+<div class="chart" id="trend"></div>
+<div class="note">Y: T-score (20–80). X: Date. One colored line per domain. Hover circles for domain, T-score, and date.</div>
+<div class="actions">
+<button class="btn" onclick="window.print()">Save as PDF</button>
+<button class="btn" onclick="location.href='https://texasspineandscoliosis.com/'">Submit &amp; Finish</button>
+<button class="btn" onclick="window.print()">Print</button>
+<button class="btn" onclick="(function(){location.href='mailto:?subject=PROMIS Snapshot Results';})()">Email Results</button>
+</div>
+<div class="center">Thank you for completing the survey</div>
+</div>
+</div>
+<script>
+
+const COLORS={PF:'#2663eb',PI:'#ef4444',F:'#8b5cf6',A:'#f59e0b',D:'#10b981',SR:'#db2777'};
+const NAMES={PF:'Physical Function',PI:'Pain Interference',F:'Fatigue',A:'Anxiety',D:'Depression',SR:'Social Roles'};
+
+function email(){ const body=encodeURIComponent('Attached: PROMIS Snapshot Results.'); location.href='mailto:?subject=PROMIS Snapshot Results&body='+body; }
+
+function categorize(k,t){
+  const symptom=['PI','F','A','D'].includes(k);
+  let badge='',text='';
+  if(symptom){ if(t<=43){badge='green';text='None–Mild';} else if(t<=60){badge='amber';text='Moderate';} else{badge='red';text='Severe';} }
+  else { if(t<=43){badge='amber';text='Mild Limitation';} else {badge='green';text='None–Mild';} }
+  const interp=symptom?'Higher scores indicate MORE of the symptom/problem.':'Higher scores indicate BETTER function/ability.';
+  return {badge,text,interp};
+}
+
+function buildTable(scores){
+  const body=document.querySelector('#summary tbody'); body.innerHTML='';
+  Object.keys(NAMES).forEach(k=>{
+    const t=(scores[k]??50);
+    const {badge,text,interp}=categorize(k,t);
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${NAMES[k]}</td><td>${t.toFixed(1)}</td><td><span class="badge ${badge}">${text}</span></td><td>${interp}</td>`;
+    body.appendChild(tr);
+  });
+}
+
+function drawBars(scores){
+  const el=document.getElementById('bar');
+  const rect=el.getBoundingClientRect(); const w=Math.max(860,rect.width||900),h=260;
+  const pad=56,bw=(w-2*pad)/6*0.56;
+  const yMin=20,yMax=80; const yc=v=>18+(h-58)*(1-(v-yMin)/(yMax-yMin));
+  let svg=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`;
+  svg+=`<rect x="${pad}" y="18" width="${w-2*pad}" height="${h-58}" fill="#fff" stroke="#d7e3f9"/>`;
+  // MCID band (±3 around 50)
+  const bandTop=yc(53),bandBottom=yc(47);
+  svg+=`<rect x="${pad}" y="${bandTop}" width="${w-2*pad}" height="${bandBottom-bandTop}" fill="transparent"/>`;
+  // Mean/SD
+  [50].forEach(v=>svg+=`<line x1="${pad}" x2="${w-pad}" y1="${yc(v)}" y2="${yc(v)}" stroke="#ef4444" stroke-width="2"/>`);
+  [40,60].forEach(v=>svg+=`<line x1="${pad}" x2="${w-pad}" y1="${yc(v)}" y2="${yc(v)}" stroke="#ef4444" stroke-dasharray="6 6" stroke-width="1.5"/>`);
+  const keys=['PF','PI','F','A','D','SR'];
+  keys.forEach((k,i)=>{
+    const v=scores[k]||50;
+    const x=pad+(i+0.5)*((w-2*pad)/6)-bw/2;
+    svg+=`<rect x="${x}" y="${yc(v)}" width="${bw}" height="${yc(20)-yc(v)}" fill="${COLORS[k]}"></rect>`;
+    svg+=`<title>${NAMES[k]}: ${v.toFixed(1)}</title>`;
+    svg+=`<text x="${x+bw/2}" y="${yc(v)-6}" text-anchor="middle" font-size="11" fill="#0f172a">${v.toFixed(1)}</text>`;
+    svg+=`<text x="${x+bw/2}" y="${h-16}" text-anchor="middle" font-size="11" fill="#334155">${k}</text>`;
+  });
+  svg+=`</svg>`; el.innerHTML=svg;
+}
+
+function drawTrend(history){
+  const el=document.getElementById('trend');
+  const rect=el.getBoundingClientRect(); const w=Math.max(860,rect.width||900),h=260,pad=56;
+  const keys=['PF','PI','F','A','D','SR']; const yMin=20,yMax=80;
+  const yc=v=>18+(h-58)*(1-(v-yMin)/(yMax-yMin));
+  const times=history.map(d=>new Date(d.t).getTime());
+  const minT=Math.min.apply(null,times), maxT=Math.max.apply(null,times);
+  const xc=t=>pad+((t-minT)/((maxT-minT)||1))*(w-2*pad);
+  const multi = history.length>=2;
+  let svg=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`;
+  svg+=`<rect x="${pad}" y="18" width="${w-2*pad}" height="${h-58}" fill="#fff" stroke="#d7e3f9"/>`;
+  // MCID & mean/SD
+  const bandTop=yc(53),bandBottom=yc(47);
+  svg+=`<rect x="${pad}" y="${bandTop}" width="${w-2*pad}" height="${bandBottom-bandTop}" fill="transparent"/>`;
+  [50].forEach(v=>svg+=`<line x1="${pad}" x2="${w-pad}" y1="${yc(v)}" y2="${yc(v)}" stroke="#ef4444" stroke-width="2"/>`);
+  [40,60].forEach(v=>svg+=`<line x1="${pad}" x2="${w-pad}" y1="${yc(v)}" y2="${yc(v)}" stroke="#ef4444" stroke-dasharray="6 6" stroke-width="1.5"/>`);
+
+  keys.forEach(k=>{
+    let path='', pts=[];
+    history.forEach((pt,j)=>{
+      const val=(pt.scores||{})[k]??50;
+      const x=xc(new Date(pt.t).getTime()), y=yc(val);
+      if(multi) path+=(j?'L':'M')+x+','+y;
+      pts.push({x,y,val,date:new Date(pt.t)});
+    });
+    if(multi && pts.length){ svg+=`<path d="${path}" fill="none" stroke="${COLORS[k]}" stroke-width="2"/>`; }
+    pts.forEach(p=>{
+      const tip=`${NAMES[k]} • ${p.val.toFixed(1)} • ${p.date.toLocaleString()}`;
+      svg+=`<circle cx="${p.x}" cy="${p.y}" r="6" fill="${COLORS[k]}"><title>${tip}</title></circle>`;
+    });
+  });
+  svg+=`</svg>`; el.innerHTML=svg;
+}
+
+function render(){
+  const params=new URLSearchParams(location.search);
+  const p=params.get('payload');
+  const rootMeta=document.getElementById('meta');
+  if(!p){ document.querySelector('.wrap').insertAdjacentHTML('afterbegin','<div class="card"><div style="text-align:center;color:#0b3b65">No results yet. Please complete the survey.</div></div>'); return; }
+  let payload=null; try{ payload=JSON.parse(atob(p)); } catch(e){ try{ payload=JSON.parse(decodeURIComponent(escape(atob(p)))); } catch(e2){} }
+  if(!payload){ document.querySelector('.wrap').insertAdjacentHTML('afterbegin','<div class="card"><div style="text-align:center;color:#0b3b65">No results yet. Please complete the survey.</div></div>'); return; }
+  rootMeta.textContent=`Completed on ${new Date(payload.t).toLocaleString()} — Session ID: ${payload.id}`;
+  buildTable(payload.scores);
+
+  // Trend gating
+  let history=[payload];
+  try{
+    const marker=localStorage.getItem('promis_trend_allow_prev_once');
+    if(marker===payload.id){
+      const hist=JSON.parse(localStorage.getItem('promis_history')||'[]');
+      const prev = hist.filter(h=>h && h.t && new Date(h.t).getTime() < new Date(payload.t).getTime())
+                       .sort((a,b)=>new Date(b.t)-new Date(a.t));
+      if(prev.length) history=[prev[0], payload];
+      localStorage.removeItem('promis_trend_allow_prev_once');
+    }
+  }catch(e){}
+  const drawAll=()=>{ drawBars(payload.scores); drawTrend(history); };
+  requestAnimationFrame(drawAll);
+  new ResizeObserver(()=>requestAnimationFrame(drawAll)).observe(document.body);
+}
+document.addEventListener('DOMContentLoaded', render);
+
+</script>
+<script>
+(function(){
+  // Thresholds
+  function pfLikeCategory(t){
+    if (t < 30) return {name:"Severe Limitation", color:"red"};
+    if (t < 40) return {name:"Moderate Limitation", color:"orange"};
+    if (t < 50) return {name:"Mild Limitation", color:"yellow"};
+    return {name:"None–Mild", color:"green"};
+  }
+  function symptomCategory(t){
+    // Keep current app semantics: Severe >=60, Moderate 55–<60, None–Mild <55
+    if (t >= 60) return {name:"Severe", color:"red"};
+    if (t >= 55) return {name:"Moderate", color:"orange"};
+    return {name:"None–Mild", color:"green"};
+  }
+  function isPF(d){ return d==='PF' || /Physical\s*Function/i.test(d); }
+  function isSR(d){ return d==='SR' || /Social\s*Roles/i.test(d); }
+  function isSymptom(d){ return d==='PI' || d==='F' || d==='A' || d==='D' 
+    || /Pain\s*Interference/i.test(d) || /Fatigue/i.test(d) || /Anxiety/i.test(d) || /Depression/i.test(d); }
+
+  const _origCategoryFor = window.categoryFor || null;
+  window.categoryFor = function(domain, t){
+    try{
+      if (isPF(domain) || isSR(domain)) return pfLikeCategory(t);
+      if (isSymptom(domain)) return symptomCategory(t);
+      // Fallback to original if present
+      return _origCategoryFor ? _origCategoryFor(domain, t) : {name:"", color:"grey"};
+    }catch(e){
+      return {name:"", color:"grey"};
+    }
+  };
+})();
+</script>
+<script>
+(function(){
+  // Domain sets
+  const PF_NAMES = new Set(['Physical Function','PF']);
+  const SR_NAMES = new Set(['Social Roles','SR']);
+  const SYMPTOM_NAMES = new Set(['Pain Interference','PI','Fatigue','F','Anxiety','A','Depression','D']);
+
+  // Thresholds
+  function pfLikeCategory(t){
+    if (t < 30) return {name:"Severe Limitation", color:"red"};
+    if (t < 40) return {name:"Moderate Limitation", color:"orange"};
+    if (t < 50) return {name:"Mild Limitation", color:"yellow"};
+    return {name:"None–Mild", color:"green"};
+  }
+  function symptomCategory(t){
+    if (t >= 60) return {name:"Severe", color:"red"};
+    if (t >= 55) return {name:"Moderate", color:"orange"};
+    return {name:"None–Mild", color:"green"};
+  }
+  function computeCat(domain, t){
+    if (PF_NAMES.has(domain) || SR_NAMES.has(domain)) return pfLikeCategory(t);
+    if (SYMPTOM_NAMES.has(domain)) return symptomCategory(t);
+    // Fallback: infer by wording
+    if (/Function|Social/i.test(domain)) return pfLikeCategory(t);
+    return symptomCategory(t);
+  }
+
+  // 1) Override any in-app categorizer early
+  const oldCF = window.categoryFor || null;
+  window.categoryFor = function(domain, t){
+    return computeCat(domain, Number(t));
+  };
+
+  // 2) As a safety, post-process the rendered table after the app populates it
+  function forceTable(){
+    try{
+      const tbl = document.querySelector('table');
+      if(!tbl) return;
+      const rows = tbl.querySelectorAll('tbody tr');
+      if(!rows.length) return;
+      rows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        if(cells.length < 3) return;
+        const domain = cells[0].textContent.trim();
+        const t = parseFloat((cells[1].textContent||'').replace(/[^\d.:-]/g,''));
+        if (!isFinite(t)) return;
+        const cat = computeCat(domain, t);
+        // Update Category cell
+        const catCell = cells[2];
+        catCell.textContent = ''; // clear
+        const pill = document.createElement('span');
+        pill.className = 'pill pill--' + (cat.color === 'red' ? 'red' : cat.color === 'orange' ? 'orange' : cat.color === 'yellow' ? 'yellow' : 'green');
+        pill.textContent = cat.name;
+        catCell.appendChild(pill);
+      });
+    }catch(e){}
+  }
+
+  // Run after load and a bit later to catch async rendering
+  if (document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(forceTable, 50);
+      setTimeout(forceTable, 200);
+      setTimeout(forceTable, 600);
+    });
+  } else {
+    setTimeout(forceTable, 50);
+    setTimeout(forceTable, 200);
+    setTimeout(forceTable, 600);
+  }
+})();
+</script>
+<script>
+// === Color the T-score charts to match category thresholds ===
+(function(){
+  const PF = new Set(['Physical Function','PF']);
+  const SR = new Set(['Social Roles','SR']);
+  const SYM = new Set(['Pain Interference','PI','Fatigue','F','Anxiety','A','Depression','D']);
+
+  function catColor(domain, t){
+    const green  = '#43A047', red='#C62828', orange='#EF6C00', yellow='#F9A825'; // accessible fills
+    if (PF.has(domain) || SR.has(domain)){
+      if (t < 30) return red;
+      if (t < 40) return orange;
+      if (t < 50) return yellow;
+      return green;
+    } else if (SYM.has(domain)){
+      if (t >= 60) return red;
+      if (t >= 55) return orange;
+      return green;
+    }
+    return green;
+  }
+  function domainOrder(){ // read from the visible table
+    const map = [];
+    const rows = document.querySelectorAll('table tbody tr');
+    rows.forEach(r => {
+      const cells = r.querySelectorAll('td');
+      if (cells.length >= 2){
+        const dom = cells[0].textContent.trim();
+        const t = parseFloat((cells[1].textContent||'').replace(/[^\d.:-]/g,''));
+        if (dom && isFinite(t)) map.push({domain: dom, t});
+      }
+    });
+    return map;
+  }
+
+  function colorChartJS(){
+    if (!window.Chart) return false;
+    // Chart.js v3+: Chart.instances is a Map; v2: an object
+    const charts = [];
+    const inst = window.Chart.instances || window.Chart.instances || [];
+    if (inst.forEach){
+      inst.forEach(c => charts.push(c));
+    } else {
+      for (const k in inst){ if (inst[k]) charts.push(inst[k]); }
+    }
+    if (!charts.length) return false;
+    const ord = domainOrder();
+    charts.forEach(chart => {
+      try{
+        const labels = (chart.data && chart.data.labels) ? chart.data.labels : [];
+        if (!labels || !labels.length) return;
+        const tByLabel = {};
+        ord.forEach(({domain, t}) => { tByLabel[domain]=t; });
+        (chart.data.datasets||[]).forEach(ds => {
+          const colors = labels.map(lbl => catColor(lbl, tByLabel[lbl]));
+          // If undefined labels (e.g., "PF"), try to map synonyms
+          labels.forEach((lbl,i)=>{
+            if (!colors[i]){
+              const key = lbl.trim();
+              ord.forEach(({domain,t})=>{
+                if (domain.startsWith(key) || key.startsWith(domain)) colors[i]=catColor(domain,t);
+              });
+            }
+          });
+          ds.backgroundColor = colors;
+          ds.borderColor = colors;
+        });
+        if (chart.update) chart.update('none');
+      }catch(e){/* ignore */}
+    });
+    return true;
+  }
+
+  function colorDivBars(){
+    // Look for generic bar-like divs under a T-score section
+    const ord = domainOrder();
+    let changed=false;
+    ord.forEach(({domain, t}) => {
+      // Common patterns: data-domain attr
+      document.querySelectorAll('[data-domain]').forEach(el => {
+        if (el.getAttribute('data-domain')===domain){
+          el.style.backgroundColor = catColor(domain, t); changed = true;
+        }
+      });
+      // Fallback: any element with role=progressbar and aria-label containing domain
+      document.querySelectorAll('[role="progressbar"]').forEach(el => {
+        const label = (el.getAttribute('aria-label')||'') + ' ' + (el.getAttribute('aria-labelledby')||'');
+        if (label.toLowerCase().includes(domain.toLowerCase())){
+          el.style.backgroundColor = catColor(domain, t); changed = true;
+        }
+      });
+    });
+    return changed;
+  }
+
+  function colorSVG(){
+    // If the chart is an inline SVG with rect bars labeled in the same order as the table
+    const ord = domainOrder();
+    const svgs = document.querySelectorAll('svg');
+    let changed=false;
+    svgs.forEach(svg => {
+      const rects = svg.querySelectorAll('rect');
+      if (rects.length >= ord.length && rects.length<=ord.length+3){ // heuristic
+        ord.forEach((row, i) => {
+          if (rects[i]){
+            rects[i].setAttribute('fill', catColor(row.domain, row.t));
+            changed = true;
+          }
+        });
+      }
+    });
+    return changed;
+  }
+
+  function runAll(){
+    let ok=false;
+    try{ ok = colorChartJS() || ok; }catch(e){}
+    try{ ok = colorDivBars() || ok; }catch(e){}
+    try{ ok = colorSVG() || ok; }catch(e){}
+    return ok;
+  }
+
+  function kickoff(){
+    runAll();
+    // re-run a few times to catch async chart creation
+    setTimeout(runAll, 80);
+    setTimeout(runAll, 200);
+    setTimeout(runAll, 500);
+  }
+
+  if (document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', kickoff);
+  } else {
+    kickoff();
+  }
+})();
+</script>
+<script>
+(function(){
+  const PF_NAMES = new Set(['Physical Function','PF']);
+  const SR_NAMES = new Set(['Social Roles','SR']);
+  const SYMPTOM_NAMES = new Set(['Pain Interference','PI','Fatigue','F','Anxiety','A','Depression','D']);
+
+  function pfLikeCategory(t){
+    if (t < 30) return {name:"Severe Limitation", color:"red"};
+    if (t < 40) return {name:"Moderate Limitation", color:"orange"};
+    if (t < 50) return {name:"Mild Limitation", color:"yellow"};
+    return {name:"None–Mild", color:"green"};
+  }
+  function symptomCategory(t){
+    if (t >= 60) return {name:"Severe", color:"red"};
+    if (t >= 55) return {name:"Moderate", color:"orange"};
+    return {name:"None–Mild", color:"green"};
+  }
+  function computeCat(domain, t){
+    if (PF_NAMES.has(domain) || SR_NAMES.has(domain)) return pfLikeCategory(t);
+    if (SYMPTOM_NAMES.has(domain)) return symptomCategory(t);
+    if (/Function|Social/i.test(domain)) return pfLikeCategory(t);
+    return symptomCategory(t);
+  }
+  // Override in-app categorizer
+  window.categoryFor = function(domain, t){ return computeCat(domain, Number(t)); };
+
+  // Post-process table just in case
+  function forceTable(){
+    const tbody = document.querySelector('table tbody');
+    if(!tbody) return;
+    tbody.querySelectorAll('tr').forEach(row => {
+      const cs = row.querySelectorAll('td'); if (cs.length < 3) return;
+      const domain = cs[0].textContent.trim();
+      const t = parseFloat((cs[1].textContent||'').replace(/[^\d.:-]/g,''));
+      if (!isFinite(t)) return;
+      const cat = computeCat(domain, t);
+      const cell = cs[2]; cell.textContent='';
+      const pill = document.createElement('span');
+      pill.className = 'pill pill--' + (cat.color==='red'?'red':cat.color==='orange'?'orange':cat.color==='yellow'?'yellow':'green');
+      pill.textContent = cat.name;
+      cell.appendChild(pill);
+    });
+  }
+  if (document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(forceTable, 50);
+      setTimeout(forceTable, 200);
+      setTimeout(forceTable, 600);
+    });
+  } else {
+    setTimeout(forceTable, 50);
+    setTimeout(forceTable, 200);
+    setTimeout(forceTable, 600);
+  }
+})();
+</script>
+<script>
+(function(){
+  // Helpers already added earlier for categories; reuse if present, else define lightweight versions
+  const PF = new Set(['Physical Function','PF']);
+  const SR = new Set(['Social Roles','SR']);
+  const SYM = new Set(['Pain Interference','PI','Fatigue','F','Anxiety','A','Depression','D']);
+
+  function catColor(domain, t){
+    const green='#43A047', red='#C62828', orange='#EF6C00', yellow='#F9A825';
+    if (PF.has(domain) || SR.has(domain)){
+      if (t < 30) return red;
+      if (t < 40) return orange;
+      if (t < 50) return yellow;
+      return green;
+    } else {
+      if (t >= 60) return red;
+      if (t >= 55) return orange;
+      return green;
+    }
+  }
+
+  function readTable(){
+    const map=[];
+    const rows=document.querySelectorAll('table tbody tr');
+    rows.forEach(r=>{
+      const c=r.querySelectorAll('td'); if(c.length<2) return;
+      const d=c[0].textContent.trim();
+      const t=parseFloat((c[1].textContent||'').replace(/[^\d.:-]/g,''));
+      if(d && isFinite(t)) map.push({d,t});
+    });
+    return map;
+  }
+
+  function clearChartBackground(chart){
+    try{
+      // Remove any custom background plugin data
+      if (chart && chart.options){
+        // Chart.js v3 plugin pattern
+        if (chart.options.plugins){
+          delete chart.options.plugins.chartAreaBackground;
+          // Also ensure layout background is transparent
+          chart.options.plugins.legend = chart.options.plugins.legend || {};
+          chart.options.plugins.legend.labels = chart.options.plugins.legend.labels || {};
+        }
+        // No background color on canvas
+        if (chart.canvas) chart.canvas.style.background='transparent';
+      }
+    }catch(e){}
+  }
+
+  function colorBarsChartJS(){
+    if (!window.Chart) return false;
+    const charts = [];
+    const inst = window.Chart.instances || window.Chart.instances || [];
+    if (inst.forEach){ inst.forEach(c => charts.push(c)); }
+    else { for (const k in inst){ if (inst[k]) charts.push(inst[k]); } }
+    if (!charts.length) return false;
+    const table = readTable();
+    const tBy = Object.fromEntries(table.map(x=>[x.d, x.t]));
+    charts.forEach(ch => {
+      try{
+        clearChartBackground(ch);
+        const labels = ch.data?.labels || [];
+        (ch.data?.datasets||[]).forEach(ds => {
+          const colors = labels.map(lbl => catColor(lbl, tBy[lbl]));
+          // Handle label synonyms like 'PF' vs 'Physical Function'
+          labels.forEach((lbl,i)=>{
+            if (!colors[i]){
+              table.forEach(({d,t})=>{
+                if (d.startsWith(lbl) || lbl.startsWith(d)) colors[i]=catColor(d,t);
+              });
+            }
+          });
+          ds.backgroundColor = colors;
+          ds.borderColor = colors;
+        });
+        ch.update('none');
+      }catch(e){}
+    });
+    return true;
+  }
+
+  function colorBarsSVG(){
+    const table = readTable();
+    const svgs = document.querySelectorAll('svg');
+    let changed=false;
+    svgs.forEach(svg=>{
+      const rects = svg.querySelectorAll('rect');
+      if (rects.length >= table.length){
+        table.forEach((row,i)=>{
+          if (rects[i]){ rects[i].setAttribute('fill', catColor(row.d, row.t)); changed=true; }
+        });
+      }
+      // Ensure svg root has transparent background
+      svg.style.background='transparent';
+    });
+    return changed;
+  }
+
+  function run(){
+    let ok=false;
+    try{ ok = colorBarsChartJS() || ok; }catch(e){}
+    try{ ok = colorBarsSVG() || ok; }catch(e){}
+    return ok;
+  }
+
+  function kickoff(){
+    run();
+    setTimeout(run, 80);
+    setTimeout(run, 200);
+    setTimeout(run, 600);
+  }
+
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', kickoff);
+  else kickoff();
+})();
+</script>
+<script>
+(function(){
+  // Remove any background shading plugins/annotations in Chart.js and recolor bars only.
+  function nukeBackgroundPlugins(chart){
+    try{
+      // Remove registered plugins that might draw backgrounds
+      if (Chart && Chart.registry && Chart.registry.plugins){
+        const reg = Chart.registry.plugins.items || Chart.registry.plugins;
+        if (Array.isArray(reg)){
+          // Keep only plugins that are not drawing chartArea background
+          const keep = reg.filter(p => {
+            const s = (p.id||'') + ' ' + (p.beforeDraw?.toString()||'') + ' ' + (p.afterDraw?.toString()||'');
+            return !/chartArea|background|fill/i.test(s);
+          });
+          Chart.registry.plugins.items = keep;
+        }
+      }
+      // Remove per-chart plugins
+      if (Array.isArray(chart.config?.plugins)){
+        chart.config.plugins = chart.config.plugins.filter(p => {
+          const s = (p.id||'') + ' ' + (p.beforeDraw?.toString()||'') + ' ' + (p.afterDraw?.toString()||'');
+          return !/chartArea|background|fill/i.test(s);
+        });
+      }
+      // Disable annotations that may fill
+      if (chart.options?.plugins){
+        if (chart.options.plugins.annotation){ delete chart.options.plugins.annotation; }
+        if (chart.options.plugins.chartAreaBackground){ delete chart.options.plugins.chartAreaBackground; }
+      }
+      // Transparent canvas & parent
+      if (chart.canvas){ chart.canvas.style.background='transparent'; }
+      if (chart.canvas && chart.canvas.parentElement){ chart.canvas.parentElement.style.background='transparent'; }
+      chart.update('none');
+    }catch(e){}
+  }
+
+  function recolorBars(chart){
+    const PF = new Set(['Physical Function','PF']);
+    const SR = new Set(['Social Roles','SR']);
+    const SYM = new Set(['Pain Interference','PI','Fatigue','F','Anxiety','A','Depression','D']);
+    function catColor(domain, t){
+      const green='#43A047', red='#C62828', orange='#EF6C00', yellow='#F9A825';
+      if (PF.has(domain) || SR.has(domain)){
+        if (t < 30) return red;
+        if (t < 40) return orange;
+        if (t < 50) return yellow;
+        return green;
+      } else {
+        if (t >= 60) return red;
+        if (t >= 55) return orange;
+        return green;
+      }
+    }
+    const rows=document.querySelectorAll('table tbody tr');
+    const tBy={};
+    rows.forEach(r=>{
+      const c=r.querySelectorAll('td');
+      if(c.length>=2){
+        const d=c[0].textContent.trim();
+        const t=parseFloat((c[1].textContent||'').replace(/[^\d.:-]/g,''));
+        if (d && isFinite(t)) tBy[d]=t;
+      }
+    });
+    const labels = chart.data?.labels || [];
+    (chart.data?.datasets||[]).forEach(ds => {
+      const colors = labels.map(lbl => {
+        let t = tBy[lbl];
+        if (t===undefined){
+          for (const k in tBy){ if (k.startsWith(lbl)||lbl.startsWith(k)){ t=tBy[k]; break; } }
+        }
+        return catColor(lbl, t);
+      });
+      ds.backgroundColor = colors;
+      ds.borderColor = colors;
+    });
+    chart.update('none');
+  }
+
+  function run(){
+    if (!window.Chart) return;
+    const instances = [];
+    const inst = window.Chart.instances || [];
+    if (inst.forEach){ inst.forEach(c=>instances.push(c)); }
+    else { for (const k in inst){ if (inst[k]) instances.push(inst[k]); } }
+    instances.forEach(ch => { nukeBackgroundPlugins(ch); recolorBars(ch); });
+  }
+  function kickoff(){ run(); setTimeout(run,80); setTimeout(run,200); setTimeout(run,600); }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', kickoff);
+  else kickoff();
+})();
+</script>
+<script>
+(function(){
+  function unregisterAllBackgroundPlugins(){
+    try{
+      if (!window.Chart) return;
+      const reg = Chart.registry && (Chart.registry.plugins?.plugins || Chart.registry.plugins?.items || []);
+      if (reg && reg.length){
+        reg.slice().forEach(p => {
+          const s = ((p?.id)||'') + ' ' + (p?.beforeDraw?.toString()||'') + ' ' + (p?.afterDraw?.toString()||'');
+          if (/chartArea|background|fill|shade|mcid|zone/i.test(s)){
+            try{ Chart.unregister(p); }catch(e){}
+          }
+        });
+      }
+    }catch(e){}
+  }
+
+  function stripChart(chart){
+    try{
+      // Remove per-chart plugins and annotations
+      chart.config.plugins = [];
+      if (chart.options && chart.options.plugins){
+        const bad = ['annotation','chartAreaBackground','mcid','zone','background'];
+        bad.forEach(k => { if (chart.options.plugins[k]!==undefined) delete chart.options.plugins[k]; });
+      }
+      // Transparent canvas & container
+      if (chart.canvas){ chart.canvas.style.background = 'transparent'; }
+      if (chart.canvas && chart.canvas.parentElement){ chart.canvas.parentElement.style.background='transparent'; }
+      chart.update('none');
+    }catch(e){}
+  }
+
+  function colorBars(chart){
+    const PF = new Set(['Physical Function','PF']);
+    const SR = new Set(['Social Roles','SR']);
+    const SYM = new Set(['Pain Interference','PI','Fatigue','F','Anxiety','A','Depression','D']);
+    function catColor(domain, t){
+      const green='#43A047', red='#C62828', orange='#EF6C00', yellow='#F9A825';
+      if (PF.has(domain) || SR.has(domain)){
+        if (t < 30) return red;
+        if (t < 40) return orange;
+        if (t < 50) return yellow;
+        return green;
+      } else {
+        if (t >= 60) return red;
+        if (t >= 55) return orange;
+        return green;
+      }
+    }
+    const rows=document.querySelectorAll('table tbody tr');
+    const tBy={};
+    rows.forEach(r=>{
+      const c=r.querySelectorAll('td');
+      if(c.length>=2){
+        const d=c[0].textContent.trim();
+        const t=parseFloat((c[1].textContent||'').replace(/[^\d.:-]/g,''));
+        if (d && isFinite(t)) tBy[d]=t;
+      }
+    });
+    const labels = chart.data?.labels || [];
+    (chart.data?.datasets||[]).forEach(ds => {
+      const colors = labels.map(lbl => {
+        let t = tBy[lbl];
+        if (t===undefined){
+          for (const k in tBy){ if (k.startsWith(lbl)||lbl.startsWith(k)){ t=tBy[k]; break; } }
+        }
+        return catColor(lbl, t);
+      });
+      ds.backgroundColor = colors;
+      ds.borderColor = colors;
+    });
+    chart.update('none');
+  }
+
+  function run(){
+    if (!window.Chart) return;
+    unregisterAllBackgroundPlugins();
+    const instances = [];
+    const inst = window.Chart.instances || [];
+    if (inst.forEach){ inst.forEach(c=>instances.push(c)); }
+    else { for (const k in inst){ if (inst[k]) instances.push(inst[k]); } }
+    instances.forEach(ch => { stripChart(ch); colorBars(ch); });
+  }
+  function kickoff(){ run(); setTimeout(run,100); setTimeout(run,300); setTimeout(run,800); }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', kickoff);
+  else kickoff();
+})();
+</script>
+<script>
+(function(){
+  // Plugin that clears the chart area AFTER any background plugins paint,
+  // but BEFORE datasets are rendered. This guarantees a transparent plot area.
+  const forceClearBackground = {
+    id: 'forceClearBackground',
+    beforeDatasetsDraw(chart, args, opts){
+      const ctx = chart.ctx;
+      const ca = chart.chartArea;
+      if (!ctx || !ca) return;
+      // Clear chart area to full transparency
+      ctx.save();
+      ctx.clearRect(ca.left, ca.top, ca.right - ca.left, ca.bottom - ca.top);
+      ctx.restore();
+    }
+  };
+
+  function applyForceClear(){
+    if (!window.Chart) return;
+    const instances = [];
+    const inst = window.Chart.instances || [];
+    if (inst.forEach){ inst.forEach(c=>instances.push(c)); }
+    else { for (const k in inst){ if (inst[k]) instances.push(inst[k]); } }
+    instances.forEach(ch => {
+      try{
+        // Ensure transparent canvas/container
+        if (ch.canvas){ ch.canvas.style.background='transparent'; }
+        if (ch.canvas && ch.canvas.parentElement){ ch.canvas.parentElement.style.background='transparent'; }
+        // Attach our plugin LAST so it runs after any background painter
+        ch.config.plugins = (ch.config.plugins || []).filter(p => p?.id !== 'forceClearBackground');
+        ch.config.plugins.push(forceClearBackground);
+        // Also remove common background/annotation plugins if present
+        ch.config.plugins = ch.config.plugins.filter(p => {
+          const s = ((p?.id)||'') + ' ' + (p?.beforeDraw?.toString()||'');
+          return !/chartArea|background|annotation|mcid|zone/i.test(s);
+        }).concat(forceClearBackground);
+        if (ch.options && ch.options.plugins){
+          ['chartAreaBackground','annotation','mcid','zone','background'].forEach(k => { delete ch.options.plugins[k]; });
+        }
+        ch.update('none');
+      }catch(e){}
+    });
+  }
+
+  function kickoff(){ applyForceClear(); setTimeout(applyForceClear,100); setTimeout(applyForceClear,300); setTimeout(applyForceClear,800); }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', kickoff);
+  else kickoff();
+})();
+</script>
+<script>
+(function(){
+  function nukeAllPlugins(){
+    try{
+      if (!window.Chart) return;
+      // v3/v4: registry-based
+      if (Chart.registry && Chart.registry.plugins){
+        try{ Chart.registry.plugins.items = []; }catch(e){}
+        try{ Chart.registry.plugins.plugins = []; }catch(e){}
+      }
+      // v2: pluginService
+      if (Chart.pluginService && Chart.pluginService.plugins){
+        try{ Chart.pluginService.plugins.length = 0; }catch(e){}
+        try{ if (Chart.plugins && Chart.plugins.getAll) Chart.plugins.getAll = () => []; }catch(e){}
+        try{ if (Chart.plugins && Chart.plugins.clear) Chart.plugins.clear(); }catch(e){}
+      }
+      // Also clear defaults.plugins
+      if (Chart.defaults && Chart.defaults.plugins){
+        Chart.defaults.plugins = {};
+      }
+    }catch(e){}
+  }
+
+  const colorBarsOnly = {
+    id: 'colorBarsOnly',
+    beforeDatasetsDraw(chart){
+      const PF = new Set(['Physical Function','PF']);
+      const SR = new Set(['Social Roles','SR']);
+      const SYM = new Set(['Pain Interference','PI','Fatigue','F','Anxiety','A','Depression','D']);
+      function catColor(domain, t){
+        const green='#43A047', red='#C62828', orange='#EF6C00', yellow='#F9A825';
+        if (PF.has(domain) || SR.has(domain)){
+          if (t < 30) return red;
+          if (t < 40) return orange;
+          if (t < 50) return yellow;
+          return green;
+        } else {
+          if (t >= 60) return red;
+          if (t >= 55) return orange;
+          return green;
+        }
+      }
+      const rows=document.querySelectorAll('table tbody tr');
+      const tBy={};
+      rows.forEach(r=>{
+        const c=r.querySelectorAll('td');
+        if(c.length>=2){
+          const d=c[0].textContent.trim();
+          const t=parseFloat((c[1].textContent||'').replace(/[^\d.:-]/g,''));
+          if (d && isFinite(t)) tBy[d]=t;
+        }
+      });
+      const labels = chart.data?.labels || [];
+      (chart.data?.datasets||[]).forEach(ds => {
+        const colors = labels.map(lbl => {
+          let t = tBy[lbl];
+          if (t===undefined){
+            for (const k in tBy){ if (k.startsWith(lbl)||lbl.startsWith(k)){ t=tBy[k]; break; } }
+          }
+          return catColor(lbl, t);
+        });
+        ds.backgroundColor = colors;
+        ds.borderColor = colors;
+      });
+    }
+  };
+
+  function enforceTransparent(){
+    const canvases = document.querySelectorAll('canvas');
+    canvases.forEach(cv=>{
+      cv.style.background='transparent';
+      if (cv.parentElement) cv.parentElement.style.background='transparent';
+    });
+  }
+
+  function run(){
+    if (!window.Chart) return;
+    nukeAllPlugins();
+    enforceTransparent();
+    const inst = window.Chart.instances || [];
+    const charts = [];
+    if (inst.forEach){ inst.forEach(c=>charts.push(c)); } else { for (const k in inst){ if (inst[k]) charts.push(inst[k]); } }
+    charts.forEach(ch => {
+      try{
+        ch.config.plugins = [colorBarsOnly];
+        if (ch.options && ch.options.plugins) ch.options.plugins = {};
+        ch.update('none');
+      }catch(e){}
+    });
+  }
+
+  function kickoff(){ run(); setTimeout(run,100); setTimeout(run,300); setTimeout(run,800); }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', kickoff);
+  else kickoff();
+})();
+</script>
+<script>
+(function(){
+  // Force-transparent backgrounds from the chart canvas up through its ancestor chain.
+  function clearAncestorBackgrounds(){
+    const canvases = Array.from(document.querySelectorAll('canvas')).filter(cv => {
+      return (cv.getContext && cv.getContext('2d')) && (cv.width>0 || cv.height>0);
+    });
+    canvases.forEach(cv => {
+      let el = cv;
+      const seen = new Set();
+      while (el && el !== document.body && !seen.has(el)){
+        try{
+          el.style.setProperty('background', 'transparent', 'important');
+          el.style.setProperty('background-color', 'transparent', 'important');
+        }catch(e){}
+        seen.add(el);
+        el = el.parentElement;
+      }
+    });
+  }
+  function kickoff(){
+    clearAncestorBackgrounds();
+    // re-run a few times in case the page toggles styles later
+    setTimeout(clearAncestorBackgrounds, 80);
+    setTimeout(clearAncestorBackgrounds, 200);
+    setTimeout(clearAncestorBackgrounds, 800);
+  }
+  if (document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', kickoff);
+  } else {
+    kickoff();
+  }
+})();
+</script>
+
+<script>
+(function(){
+  // Nuke all Chart.js plugins, both global and per chart
+  function nukeAllPlugins(){
+    try{
+      if (!window.Chart) return;
+      if (Chart.registry && Chart.registry.plugins){
+        try{ Chart.registry.plugins.items = []; }catch(e){}
+        try{ Chart.registry.plugins.plugins = []; }catch(e){}
+      }
+      if (Chart.pluginService && Chart.pluginService.plugins){
+        try{ Chart.pluginService.plugins.length = 0; }catch(e){}
+      }
+      if (Chart.defaults && Chart.defaults.plugins){ Chart.defaults.plugins = {}; }
+    }catch(e){}
+  }
+
+  // Plugin that clears the entire canvas first, then chart area before datasets draw
+  const zeroBackground = {
+    id: 'zeroBackground',
+    beforeDraw(chart){
+      try{
+        const ctx = chart.ctx;
+        if (!ctx) return;
+        const w = chart.width, h = chart.height;
+        ctx.save(); ctx.clearRect(0, 0, w, h); ctx.restore();
+      }catch(e){}
+    },
+    beforeDatasetsDraw(chart){
+      try{
+        const ctx = chart.ctx, ca = chart.chartArea;
+        if (!ctx || !ca) return;
+        ctx.save(); ctx.clearRect(ca.left, ca.top, ca.right - ca.left, ca.bottom - ca.top); ctx.restore();
+      }catch(e){}
+    }
+  };
+
+  // Minimal bar color plugin (severity categories)
+  const colorBarsOnly = {
+    id: 'colorBarsOnly',
+    beforeDatasetsDraw(chart){
+      const PF = new Set(['Physical Function','PF']);
+      const SR = new Set(['Social Roles','SR']);
+      function catColor(domain, t){
+        const green='#43A047', red='#C62828', orange='#EF6C00', yellow='#F9A825';
+        if (PF.has(domain) || SR.has(domain)){
+          if (t < 30) return red;
+          if (t < 40) return orange;
+          if (t < 50) return yellow;
+          return green;
+        } else {
+          if (t >= 60) return red;
+          if (t >= 55) return orange;
+          return green;
+        }
+      }
+      const rows=document.querySelectorAll('table tbody tr');
+      const tBy={};
+      rows.forEach(r=>{
+        const c=r.querySelectorAll('td');
+        if(c.length>=2){
+          const d=c[0].textContent.trim();
+          const t=parseFloat((c[1].textContent||'').replace(/[^\d.:-]/g,''));
+          if (d && isFinite(t)) tBy[d]=t;
+        }
+      });
+      const labels = chart.data?.labels || [];
+      (chart.data?.datasets||[]).forEach(ds => {
+        const colors = labels.map(lbl => {
+          let t = tBy[lbl];
+          if (t===undefined){
+            for (const k in tBy){ if (k.startsWith(lbl)||lbl.startsWith(k)){ t=tBy[k]; break; } }
+          }
+          return catColor(lbl, t);
+        });
+        ds.backgroundColor = colors;
+        ds.borderColor = colors;
+      });
+    }
+  };
+
+  // Force transparent backgrounds up the ancestor chain + re-apply if DOM changes
+  function clearAncestorBackgrounds(){
+    const canvases = Array.from(document.querySelectorAll('canvas')).filter(cv => (cv.width>0||cv.height>0));
+    canvases.forEach(cv => {
+      let el=cv, seen=new Set();
+      while(el && el!==document.body && !seen.has(el)){
+        try{
+          el.style.setProperty('background','transparent','important');
+          el.style.setProperty('background-color','transparent','important');
+        }catch(e){}
+        seen.add(el);
+        el = el.parentElement;
+      }
+    });
+  }
+  function observeMutations(){
+    const mo = new MutationObserver(() => clearAncestorBackgrounds());
+    mo.observe(document.documentElement, {attributes:true, childList:true, subtree:true});
+  }
+
+  function run(){
+    if (!window.Chart) return;
+    nukeAllPlugins();
+    clearAncestorBackgrounds();
+    observeMutations();
+    const charts = [];
+    const inst = window.Chart.instances || [];
+    if (inst.forEach){ inst.forEach(c=>charts.push(c)); } else { for (const k in inst){ if (inst[k]) charts.push(inst[k]); } }
+    charts.forEach(ch => {
+      try{
+        ch.config.plugins = [zeroBackground, colorBarsOnly]; // only our two plugins
+        if (ch.options && ch.options.plugins) ch.options.plugins = {};
+        if (ch.canvas){ ch.canvas.style.setProperty('background','transparent','important'); }
+        if (ch.canvas?.parentElement){ ch.canvas.parentElement.style.setProperty('background','transparent','important'); }
+        ch.update('none');
+      }catch(e){}
+    });
+  }
+
+  function kickoff(){ run(); setTimeout(run,120); setTimeout(run,400); setTimeout(run,1000); }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', kickoff);
+  else kickoff();
+})();
+</script>
+</body></html>

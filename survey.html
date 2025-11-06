@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+
+<html><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>PROMIS Health Snapshot — Survey</title>
+<style>
+:root{--brand:#0b4b78;--accent:#0e6db6}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;background:linear-gradient(#eef5fb,#e7f1fb)}
+
+.header{display:flex;justify-content:center;align-items:center;padding:20px 0 10px}
+.header img{max-width:540px;width:54vw;height:auto;image-rendering:auto}
+
+.wrap{max-width:1200px;margin:0 auto;padding:0 18px 34px}
+.card{background:#fff;border-radius:28px;box-shadow:0 28px 80px rgba(11,75,120,.14);padding:36px 44px}
+.title{color:var(--brand);font-size:40px;font-weight:900;text-align:center;margin:6px 0}
+.subtitle{text-align:center;color:#0b3b65;margin:0 0 20px}
+.progress{display:flex;justify-content:center;align-items:center;margin:8px 0 28px}
+.ring{width:132px;height:132px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p)*1%), #e6edf7 0);display:grid;place-items:center}
+.ring span{background:#fff;border-radius:50%;display:grid;place-items:center;width:112px;height:112px;font-weight:900;color:var(--accent);font-size:22px}
+.q{color:var(--brand);font-size:28px;font-weight:900;margin:22px 0 18px;line-height:1.3;text-align:left}
+.opts{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;max-width:980px;margin:8px auto 0}
+.opt{background:linear-gradient(180deg,#0f5490,#0b4b78);border:1px solid #0a3f68;color:#fff;border-radius:18px;padding:18px 16px;
+     font-size:18px;cursor:pointer;box-shadow:0 14px 26px rgba(11,75,120,.18)}
+.opt:active{transform:translateY(1px)}
+.logo-wrap{display:flex;justify-content:center}
+.logo-wrap img{content-visibility:auto}
+</style></head>
+<body>
+<div class="logo-wrap"><img alt="Ascension | Seton" src="assets/logo_blended.png"/></div>
+<div class="wrap">
+<div class="card">
+<div class="title">PROMIS Health Snapshot (Adaptive Short Form)</div>
+<div class="subtitle">Texas Spine and Scoliosis, Austin TX</div>
+<div class="progress"><div class="ring" id="ring" style="--p:0"><span id="pct">0%</span></div></div>
+<div class="q" id="qtext">Loading…</div>
+<div class="opts" id="answers"></div>
+</div>
+</div>
+<script>
+
+let CROSS=null;
+async function loadCross(){ const r=await fetch('assets/crosswalk.json',{cache:'no-store'}); CROSS=await r.json(); }
+function shuffle(a){return a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(p=>p[1]);}
+
+const BANK=[
+  {d:'PF', t:'Are you able to go up and down stairs at a normal pace?'},
+  {d:'PF', t:'Are you able to carry a laundry basket up one flight of stairs?'},
+  {d:'PI', t:'In the past 7 days, how much did pain interfere with your day-to-day activities?'},
+  {d:'PI', t:'In the past 7 days, how much did pain interfere with your enjoyment of social activities?'},
+  {d:'F',  t:'In the past 7 days, how fatigued did you feel?'},
+  {d:'F',  t:'In the past 7 days, did you run out of energy?'},
+  {d:'F',  t:'In the past 7 days, I felt tired.'},
+  {d:'A',  t:'In the past 7 days, I felt fearful.'},
+  {d:'A',  t:'In the past 7 days, I felt uneasy.'},
+  {d:'A',  t:'In the past 7 days, I felt nervous.'},
+  {d:'D',  t:'In the past 7 days, I felt hopeless.'},
+  {d:'D',  t:'In the past 7 days, I felt depressed.'},
+  {d:'D',  t:'In the past 7 days, I felt sad.'},
+  {d:'SR', t:'I was able to participate in work or school responsibilities as needed.'}
+];
+const ROUTER=[
+  {d:'SR', t:'I was able to keep up with my usual social responsibilities.'},
+  {d:'SR', t:'I could participate fully in my usual roles at work or school.'}
+];
+const sets={
+  PF:['Without any difficulty','With a little difficulty','With some difficulty','With much difficulty','Unable to do'],
+  SR:['Not at all','A little bit','Somewhat','Quite a bit','Very much'],
+  PI:['Not at all','A little bit','Somewhat','Quite a bit','Very much'],
+  F :['Not at all','A little bit','Somewhat','Quite a bit','Very much'],
+  A :['Never','Rarely','Sometimes','Often','Always'],
+  D :['Never','Rarely','Sometimes','Often','Always']
+};
+function plan(){const need={A:3,D:3,F:3,PI:2,PF:2,SR:1};const by={A:[],D:[],F:[],PI:[],PF:[],SR:[]};shuffle(BANK).forEach(q=>by[q.d].push(q));let out=[];Object.entries(need).forEach(([k,c])=> out=out.concat(by[k].slice(0,c)));return shuffle(out).slice(0,14);}
+function ours(res){
+  const by={PF:[],PI:[],F:[],A:[],D:[],SR:[]};res.forEach(r=>by[r.d].push(r.v));
+  const pos={PF:true,SR:true,PI:true,F:true,A:true,D:true};
+  const T={};for(const k of Object.keys(by)){const arr=by[k];if(!arr.length){T[k]=50;continue;}const avg=arr.reduce((a,b)=>a+b,0)/arr.length;const val=pos[k]?avg:(6-avg);T[k]=20+((val-1)/4)*60;}return T;
+}
+
+function applyGrid(model, x){
+  const g=model.grid||{}; const X=g.x||[], Y=g.y||[];
+  if(!X.length||!Y.length) return x;
+  // clamp
+  if(x<=X[0]) return Y[0];
+  if(x>=X[X.length-1]) return Y[Y.length-1];
+  // find interval
+  let i=0; while(i<X.length-1 && !(X[i]<=x && x<=X[i+1])) i++;
+  const x0=X[i], x1=X[i+1], y0=Y[i], y1=Y[i+1];
+  const t=(x - x0) / (x1 - x0);
+  return y0 + t*(y1 - y0);
+}
+function toPROMIS(k, ourVal){
+  const m=CROSS?.models?.[k];
+  if(!m) return ourVal;
+  if(m.type==='monotone_pav_grid') return applyGrid(m, ourVal);
+  return ourVal;
+}
+
+function srMulti(o){
+  const m=CROSS?.models?.['SR_linear_multi'];
+  if(!m){ return o['SR']||50; }
+  const c=m.coeffs||{};
+  const own = o['SR']||50;
+  let y = m.intercept
+        + (c.OurSR||0)*own
+        + (c.OurPF||0)*(o['PF']||50)
+        + (c.OurPI||0)*(o['PI']||50)
+        + (c.OurF ||0)*(o['F'] ||50)
+        + (c.OurA ||0)*(o['A'] ||50)
+        + (c.OurD ||0)*(o['D'] ||50);
+  const alpha = 0.7;
+  y = alpha*own + (1-alpha)*y;
+  return Math.max(m.clip_min, Math.min(m.clip_max, y));
+}
+async function main(){
+  await loadCross();
+  let P=plan(), i=0, res=[], routed=false;
+  const qEl=document.getElementById('qtext'), aEl=document.getElementById('answers');
+  function render(){
+    const q=P[i]; if(!q){finish();return;}
+    qEl.textContent=q.t; aEl.innerHTML='';
+    sets[q.d].forEach((label,idx)=>{
+      const v=(q.d==='PF')?(5-idx):(idx+1);
+      const b=document.createElement('button'); b.className='opt'; b.textContent=label;
+      b.onclick=()=>{
+        res.push({d:q.d,v}); i++;
+        if(!routed && i>=10){
+          const o=ours(res);
+    // Guard: if all Anxiety items are 'best' (no symptoms), clamp low T
+    const _allBest = arr => Array.isArray(arr) && arr.length>0 && arr.every(v => Number(v)===1 || String(v)==='1');
+    const _A_raw = (res && (res.A_raw||res.A||[]));
+    const _D_raw = (res && (res.D_raw||res.D||[]));
+    let _A_clamp = _allBest(_A_raw);
+    let _D_clamp = _allBest(_D_raw);
+    // end guard prep
+ const sr=srMulti(o);
+          const cntSR=res.filter(r=>r.d==='SR').length;
+          const need=(cntSR<2)&&(Math.abs(sr-50)<=3);
+          if(need){
+            const remain=P.slice(i); const extra=ROUTER.filter(r=>!res.some(x=>x.t===r.t));
+            P=P.slice(0,i).concat(extra.slice(0,2)).concat(remain).slice(0,16);
+          } routed=true;
+        }
+        const pct=Math.min(100,Math.round((i/P.length)*100));
+        document.getElementById('pct').textContent=pct+'%';
+        document.getElementById('ring').style.setProperty('--p',pct);
+        if(i>=P.length) finish(); else render();
+      };
+      aEl.appendChild(b);
+    });
+  }
+  function finish(){
+    const now=new Date();
+    const o=ours(res);
+    // Guard: if all Anxiety items are 'best' (no symptoms), clamp low T
+    const _allBest = arr => Array.isArray(arr) && arr.length>0 && arr.every(v => Number(v)===1 || String(v)==='1');
+    const _A_raw = (res && (res.A_raw||res.A||[]));
+    const _D_raw = (res && (res.D_raw||res.D||[]));
+    let _A_clamp = _allBest(_A_raw);
+    let _D_clamp = _allBest(_D_raw);
+    // end guard prep
+
+    const final={
+      PF: toPROMIS('PF', o.PF),
+      PI: toPROMIS('PI', o.PI),
+      F:  toPROMIS('F',  o.F),
+      A:  toPROMIS('A',  o.A),
+      D:  toPROMIS('D',  o.D),
+      SR: srMulti(o)
+    };
+    if(_A_clamp && typeof final.A==='number') final.A = Math.min(final.A, 42);
+    if(_D_clamp && typeof final.D==='number') final.D = Math.min(final.D, 42);
+
+    const rec={source:'survey',t:now.toISOString(),id:'PROMIS-'+Math.floor(now.getTime()/1000),scores:final};
+    const hist=JSON.parse(localStorage.getItem('promis_history')||'[]'); hist.push(rec);
+    localStorage.setItem('promis_history', JSON.stringify(hist));
+    localStorage.setItem('promis_trend_allow_prev_once', rec.id);
+    const payload=btoa(unescape(encodeURIComponent(JSON.stringify(rec))));
+    location.href='results.html?payload='+payload;
+  }
+  render();
+}
+document.addEventListener('DOMContentLoaded', main);
+
+</script></body></html>
